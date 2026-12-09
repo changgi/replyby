@@ -50,7 +50,7 @@ def png_size(path: pathlib.Path):
 def h1_files() -> None:
     need = [
         "index.html", "og.png", "robots.txt", "sitemap.xml", "manifest.webmanifest",
-        "assets/app.css", "assets/app.js", "assets/classmark.js",
+        "assets/app.css", "assets/app.js", "assets/replyby.js",
         "assets/favicon.svg", "assets/favicon-32.png", "assets/apple-touch-icon.png",
         "data/samples.js", "data/i18n-ko-en.json", "i18n.js", "README.md", "LICENSE",
     ]
@@ -224,7 +224,7 @@ def h7_deps() -> None:
     else:
         ok("H7", "외부 의존", "CDN 0")
 
-    js = "".join((ROOT / "assets" / f).read_text(encoding="utf-8") for f in ("app.js", "classmark.js"))
+    js = "".join((ROOT / "assets" / f).read_text(encoding="utf-8") for f in ("app.js", "replyby.js"))
     if re.search(r"from\s+['\"]https?", js):
         bad("H7", "JS 원격 import", "외부 모듈 import 발견")
     else:
