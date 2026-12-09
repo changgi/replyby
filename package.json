@@ -1,0 +1,16 @@
+{
+  "name": "replyby",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ReplyBy — 민원 처리대장의 유형별 기한·연장 사유·동의·통지·보완·기한 준수·결과 통지·30일 진행 통지를 여덟 신호로 판정하는 정적 도구 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}
