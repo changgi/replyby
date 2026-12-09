@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""라이브 실조작 검증 — https://changgi.github.io/classmark/ 에서 직접 눌러 확인한다.
+"""라이브 실조작 검증 — https://changgi.github.io/replyby/ 에서 직접 눌러 확인한다.
 
 사용법: python3 scripts/live_check.py [URL]
 """
@@ -23,7 +23,7 @@ HANGUL = re.compile(r"[\uac00-\ud7af]")
 
 
 def main() -> int:
-    url = (sys.argv[1] if len(sys.argv) > 1 else "https://changgi.github.io/classmark/").rstrip("/") + "/"
+    url = (sys.argv[1] if len(sys.argv) > 1 else "https://changgi.github.io/replyby/").rstrip("/") + "/"
     results: list[tuple[str, bool, str]] = []
     errors: list[str] = []
 
@@ -42,38 +42,31 @@ def main() -> int:
 
         check("HTTP 200", resp is not None and resp.status == 200, str(resp.status if resp else "none"))
         check("h1 하나", page.locator("h1").count() == 1)
-        check("표본 점수 66.7", page.inner_text("#score") == "66.7", page.inner_text("#score"))
+        check("표본 점수 70.7", page.inner_text("#score") == "70.7", page.inner_text("#score"))
         check("등급 C", page.inner_text("#grade") == "C", page.inner_text("#grade"))
-        check("입력 상태", "문서 6건" in page.inner_text("#input-status"), page.inner_text("#input-status"))
-        check("발견 13건", page.locator("#findings li").count() == 13, str(page.locator("#findings li").count()))
+        check("입력 상태", "민원 6건" in page.inner_text("#input-status"), page.inner_text("#input-status"))
+        check("발견 9건", page.locator("#findings li").count() == 9, str(page.locator("#findings li").count()))
         check("여덟 신호 막대", page.locator("#axis-bars .axis").count() == 8)
         check("행 막대 6", page.locator("#row-chart .srow").count() == 6)
         check("표 6행", page.locator("#ident-table tbody tr").count() == 6)
-        check("가장 낮은 행 49.0", page.inner_text("#k-worst") == "49.0", page.inner_text("#k-worst"))
-        check("90점 미만 5", page.inner_text("#k-flagged") == "5", page.inner_text("#k-flagged"))
-
-        page.click('.seg2[data-code="clearance"]')
-        page.wait_for_timeout(200)
-        check("인가 필터 1행", page.locator("#ident-table tbody tr").count() == 1, str(page.locator("#ident-table tbody tr").count()))
+        check("가장 낮은 행 61.0", page.inner_text("#k-worst") == "61.0", page.inner_text("#k-worst"))
+        check("90점 미만 4", page.inner_text("#k-flagged") == "4", page.inner_text("#k-flagged"))
+        check("연장 필터 3행", (page.click('.seg2[data-code="extension"]'), page.wait_for_timeout(200), page.locator("#ident-table tbody tr").count())[-1] == 3)
         page.click('.seg2[data-code="all"]')
-
-        page.click('.seg[data-sev="high"]')
-        check("높음 필터 7건", page.locator("#findings li").count() == 7, str(page.locator("#findings li").count()))
+        check("높음 필터 4건", (page.click('.seg[data-sev="high"]'), page.locator("#findings li").count())[-1] == 4)
         page.click('.seg[data-sev="all"]')
-
         with page.expect_download(timeout=20000) as dl:
             page.click("#export-csv")
-        check("CSV 내려받기", dl.value.suggested_filename.endswith(".csv"), dl.value.suggested_filename)
-
+        check("CSV 내려받기", dl.value.suggested_filename == "replyby-register.csv", dl.value.suggested_filename)
         page.click("#sample-clean")
         page.wait_for_function("document.querySelector('#score').textContent.trim() === '100.0'", timeout=20000)
         page.wait_for_selector("#findings .finding--empty", timeout=10000)
-        check("갖춘 표본 100.0", page.inner_text("#score") == "100.0")
+        check("갖춘 표본 100.0", page.inner_text("#score") == "100.0", page.inner_text("#score"))
         check("A+ 등급", page.inner_text("#grade") == "A+")
         check("지적 0건", page.locator("#findings .finding--empty").count() == 1)
 
-        page2 = ctx.new_page()
         err2: list[str] = []
+        page2 = ctx.new_page()
         page2.on("console", lambda m: err2.append(m.text) if m.type == "error" else None)
         page2.on("pageerror", lambda e: err2.append(str(e)))
         page2.goto(url + "?lang=en", wait_until="load")
@@ -81,7 +74,7 @@ def main() -> int:
         body = page2.inner_text("body")
         ratio = len(HANGUL.findall(body)) / max(1, len(re.findall(r"[A-Za-z\uac00-\ud7af]", body)))
         check("영문판 한글 0.001 미만", ratio < 0.001, f"{ratio:.4f}")
-        check("영문 표본 점수 69.0", page2.inner_text("#score") == "69.0", page2.inner_text("#score"))
+        check("영문 표본 점수 70.7", page2.inner_text("#score") == "70.7", page2.inner_text("#score"))
         check("영문판 lang=en", page2.evaluate("document.documentElement.lang") == "en")
         check("영문판 콘솔 0", len(err2) == 0, "; ".join(err2[:2]))
 
